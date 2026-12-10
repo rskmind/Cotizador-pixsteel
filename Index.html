@@ -1,0 +1,1128 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PIXSTEEL | Cotizador DTF Pro</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen pb-28 transition-colors duration-200">
+
+  <!-- Barra Superior con Logotipo PIXSTEEL -->
+  <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 shadow-sm">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
+      <!-- Logotipo Vectorial PIXSTEEL -->
+      <div class="flex items-center gap-2.5">
+        <svg class="h-8 w-auto text-white" viewBox="0 0 380 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="PIXSTEEL Logo">
+          <rect x="4" y="8" width="80" height="80" stroke="currentColor" stroke-width="6"/>
+          <path d="M18 26H43C51.5 26 57 31 57 39C57 47 51.5 52 43 52H28V70H18V26ZM28 44H42C45.5 44 47.5 42 47.5 39C47.5 36 45.5 34 42 34H28V44Z" fill="currentColor"/>
+          <path d="M51 26H62L71 41L80 26H91L76.5 48L92 70H81L71 54.5L61 70H50L65.5 48L51 26Z" fill="currentColor"/>
+          <text x="108" y="61" fill="currentColor" font-family="Inter, sans-serif" font-weight="800" font-size="37" letter-spacing="3.5">PIXSTEEL</text>
+        </svg>
+      </div>
+
+      <!-- Selector de Modo de Costo Base -->
+      <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 text-[11px] font-semibold">
+        <button id="mode-AUTO" onclick="setCostMode('AUTO')" class="px-2.5 py-1.5 rounded-lg transition-all">Auto</button>
+        <button id="mode-MENUDEO" onclick="setCostMode('MENUDEO')" class="px-2.5 py-1.5 rounded-lg transition-all">1 Pz</button>
+        <button id="mode-MAYOREO" onclick="setCostMode('MAYOREO')" class="px-2.5 py-1.5 rounded-lg transition-all">May.</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="max-w-xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- Notificación Toast -->
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-full shadow-xl text-sm font-medium flex items-center gap-2 transition-all">
+      <span id="toast-msg">Listo</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VISTA 1: COTIZADOR PRINCIPAL               -->
+    <!-- ========================================== -->
+    <section id="view-quoter" class="space-y-4">
+
+      <!-- Tarjeta 1: Selección de Prenda, Color y Talla -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">1. Prenda y Talla</h2>
+          <span id="active-category-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">Playeras</span>
+        </div>
+
+        <!-- Filtro de Categoría -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="setCategoryFilter('ALL')" data-cat="ALL" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">Todas</button>
+          <button onclick="setCategoryFilter('PLAYERA')" data-cat="PLAYERA" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">Playeras</button>
+          <button onclick="setCategoryFilter('SUDADERA')" data-cat="SUDADERA" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">Sudaderas</button>
+          <button onclick="setCategoryFilter('ESPECIAL')" data-cat="ESPECIAL" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">Polo / Tank / ML</button>
+          <button onclick="setCategoryFilter('NINO')" data-cat="NINO" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">Niño</button>
+        </div>
+
+        <!-- Selector de Modelo -->
+        <div>
+          <label for="garment-select" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Modelo de Prenda</label>
+          <select id="garment-select" onchange="onGarmentChange()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </select>
+        </div>
+
+        <!-- Paleta de 11 Colores Básicos -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-medium text-slate-500 dark:text-slate-400">Color de Prenda</label>
+            <span id="selected-color-name" class="text-xs font-bold text-slate-800 dark:text-slate-200">Negro</span>
+          </div>
+          <div id="color-swatches" class="grid grid-cols-6 sm:grid-cols-11 gap-2">
+          </div>
+        </div>
+
+        <!-- Talla Específica y Cantidad -->
+        <div class="grid grid-cols-12 gap-3 pt-1">
+          <div class="col-span-7">
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Talla</label>
+            <div id="size-buttons" class="grid grid-cols-5 gap-1.5">
+            </div>
+          </div>
+          <div class="col-span-5">
+            <label for="item-qty" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Cantidad</label>
+            <div class="flex items-center bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden h-[38px]">
+              <button type="button" onclick="adjustQty(-1)" class="w-9 h-full flex items-center justify-center text-lg font-bold text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95">−</button>
+              <input id="item-qty" type="number" min="1" value="1" oninput="updateLiveCalculation()" class="w-full text-center bg-transparent text-sm font-bold focus:outline-none" />
+              <button type="button" onclick="adjustQty(1)" class="w-9 h-full flex items-center justify-center text-lg font-bold text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta 2: Estampados DTF en esta Prenda -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">2. Estampados DTF</h2>
+            <p class="text-xs text-slate-400">Agrega frente, reverso, mangas o pecho</p>
+          </div>
+          <button type="button" onclick="addPrintArea()" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+            <span>+ Agregar Estampado</span>
+          </button>
+        </div>
+
+        <!-- Lista Dinámica de Estampados -->
+        <div id="prints-container" class="space-y-3">
+        </div>
+
+        <!-- Botón para agregar esta configuración al pedido multi-prenda -->
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div class="text-xs">
+            <span class="text-slate-400 block">Subtotal partida actual:</span>
+            <span id="current-item-preview" class="font-extrabold text-base text-slate-900 dark:text-white">$189.00</span>
+            <span id="current-item-unit-preview" class="text-slate-500 text-[11px]">($189.00 c/u)</span>
+          </div>
+          <button type="button" onclick="addCurrentItemToCart()" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 active:scale-95 text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all">
+            + Sumar al Pedido
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjeta 3: Lista de Prendas en el Pedido (Multi-prenda) -->
+      <div id="cart-section" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-indigo-200 dark:border-indigo-900/60 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Partidas en el Pedido (<span id="cart-total-pieces">0</span> pzs)</h2>
+          <button type="button" onclick="clearCart()" class="text-xs text-rose-500 font-semibold hover:underline">Vaciar</button>
+        </div>
+        <div id="cart-items-list" class="space-y-2">
+        </div>
+      </div>
+
+      <!-- Tarjeta 4: Resultado Principal para el Cliente -->
+      <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white rounded-2xl p-5 shadow-lg border border-slate-800 space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span id="quote-mode-badge" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 mb-1">
+              Cotización Rápida
+            </span>
+            <h3 class="text-xs text-slate-400 font-medium">Total Estimado al Cliente</h3>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="final-total-price" class="text-3xl sm:text-4xl font-extrabold tracking-tight">$189.00</span>
+              <span class="text-xs text-slate-400 font-medium">MXN</span>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-slate-400 block">Promedio / pz</span>
+            <span id="final-unit-price" class="text-lg font-bold text-emerald-400">$189.00</span>
+            <span id="final-pieces-label" class="text-[11px] text-slate-400 block">1 pieza</span>
+          </div>
+        </div>
+
+        <!-- Referencia de Escalas por Volumen (por Categoría) -->
+        <div class="bg-white/5 rounded-xl p-3 border border-white/10">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-semibold text-slate-300">Referencia Escalas por Volumen (Prenda Actual)</span>
+            <span class="text-[10px] text-slate-400">Por categoría</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 text-center">
+            <div class="bg-white/5 rounded-lg p-1.5">
+              <span class="block text-[10px] text-slate-400">1–5 pzs</span>
+              <span id="tier-1" class="text-xs font-bold text-white">$189</span>
+            </div>
+            <div class="bg-white/5 rounded-lg p-1.5">
+              <span class="block text-[10px] text-slate-400">6–11 pzs</span>
+              <span id="tier-6" class="text-xs font-bold text-white">$180</span>
+            </div>
+            <div class="bg-white/5 rounded-lg p-1.5 border border-indigo-500/30">
+              <span class="block text-[10px] text-indigo-300">12–23 pzs</span>
+              <span id="tier-12" class="text-xs font-bold text-indigo-300">$160</span>
+            </div>
+            <div class="bg-white/5 rounded-lg p-1.5">
+              <span class="block text-[10px] text-slate-400">24+ pzs</span>
+              <span id="tier-24" class="text-xs font-bold text-emerald-400">$151</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botón Copiar para WhatsApp -->
+        <button type="button" onclick="copyWhatsAppQuote()" class="w-full bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-slate-950 font-extrabold text-sm py-3.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+          <span>Copiar Cotización para WhatsApp</span>
+        </button>
+      </div>
+
+      <!-- Tarjeta 5: Desglose Interno del Taller (Colapsable / Privado) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+        <button type="button" onclick="toggleInternalBreakdown()" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Desglose Interno del Taller</span>
+          </div>
+          <span id="breakdown-chevron" class="text-xs font-bold text-slate-400">Mostrar ▼</span>
+        </button>
+
+        <div id="internal-breakdown-body" class="hidden px-4 pb-4 pt-1 border-t border-slate-100 dark:border-slate-800 space-y-2.5 text-xs">
+          <div class="flex justify-between text-slate-500 dark:text-slate-400">
+            <span>Costo Prendas (Proveedor):</span>
+            <span id="cost-garments-total" class="font-semibold text-slate-800 dark:text-slate-200">$0.00</span>
+          </div>
+          <div class="flex justify-between text-slate-500 dark:text-slate-400">
+            <span>Costo Impresión DTF (<span id="total-area-cm2">0</span> cm²):</span>
+            <span id="cost-dtf-total" class="font-semibold text-slate-800 dark:text-slate-200">$0.00</span>
+          </div>
+          <div class="flex justify-between text-slate-500 dark:text-slate-400">
+            <span>Costo Planchado (<span id="total-presses">0</span> bajadas):</span>
+            <span id="cost-press-total" class="font-semibold text-slate-800 dark:text-slate-200">$0.00</span>
+          </div>
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between font-bold text-slate-800 dark:text-slate-100">
+            <span>Costo Neto de Producción:</span>
+            <span id="cost-net-total">$0.00</span>
+          </div>
+          <div class="flex justify-between font-extrabold text-emerald-600 dark:text-emerald-400 text-sm bg-emerald-50 dark:bg-emerald-950/40 p-2.5 rounded-xl">
+            <span>Utilidad Neta Estimada:</span>
+            <span id="net-profit-total">$0.00</span>
+          </div>
+          <p id="pricing-rule-note" class="text-[11px] text-slate-400 italic pt-1"></p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VISTA 2: CATÁLOGO DE PRENDAS (EDITABLE)    -->
+    <!-- ========================================== -->
+    <section id="view-catalog" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold">Catálogo Actiwear / Gildan</h2>
+            <p class="text-xs text-slate-400">Precios netos proveedor (Menudeo / Mayoreo)</p>
+          </div>
+          <button onclick="resetCatalogToDefault()" class="text-xs font-semibold text-rose-500 hover:underline">Restaurar</button>
+        </div>
+        <div id="catalog-list" class="space-y-2.5 max-h-[68vh] overflow-y-auto pr-1">
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VISTA 3: AJUSTES DTF Y MÁRGENES            -->
+    <!-- ========================================== -->
+    <section id="view-settings" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold">Parámetros DTF y Márgenes</h2>
+            <p class="text-xs text-slate-400">Calibrado para PIXSTEEL</p>
+          </div>
+          <button onclick="resetSettingsToDefault()" class="text-xs font-semibold text-rose-500 hover:underline">Restaurar</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Costo Metro DTF ($ MXN)</label>
+            <input id="set-meterCost" type="number" step="0.5" onchange="saveSettingsFromUI()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Ancho Útil Rollo (cm)</label>
+            <input id="set-rollWidth" type="number" step="0.5" onchange="saveSettingsFromUI()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Merma Acomodo (%)</label>
+            <input id="set-wastePct" type="number" step="1" onchange="saveSettingsFromUI()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Planchado / Bajada ($)</label>
+            <input id="set-pressCost" type="number" step="1" onchange="saveSettingsFromUI()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Margen Playeras Adulto (%)</label>
+            <input id="set-marginPct" type="number" step="5" onchange="saveSettingsFromUI()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Margen Sudaderas/Polo (%)</label>
+            <input id="set-heavyMarginPct" type="number" step="2" onchange="saveSettingsFromUI()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Margen Línea Niño (%)</label>
+            <input id="set-kidsMarginPct" type="number" step="5" onchange="saveSettingsFromUI()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Mín. 1 Playera Manga Corta ($)</label>
+            <input id="set-minSingleTeePrice" type="number" step="5" onchange="saveSettingsFromUI()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-slate-500 mb-1">Mín. 1 Playera Manga Larga ($ MXN)</label>
+            <input id="set-minSingleLongSleevePrice" type="number" step="5" onchange="saveSettingsFromUI()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold" />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Descuentos por Volumen (Por Categoría)</h3>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-1">6 a 11 pzs (%)</label>
+              <input id="set-disc6" type="number" step="1" onchange="saveSettingsFromUI()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-1">12 a 23 pzs (%)</label>
+              <input id="set-disc12" type="number" step="1" onchange="saveSettingsFromUI()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-1">24+ pzs (%)</label>
+              <input id="set-disc24" type="number" step="1" onchange="saveSettingsFromUI()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Navegación Inferior Móvil -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-6 py-2">
+    <div class="max-w-xl mx-auto grid grid-cols-3 gap-2">
+      <button onclick="switchTab('quoter')" id="nav-quoter" class="flex flex-col items-center py-1.5 rounded-xl text-indigo-600 dark:text-indigo-400 font-bold text-xs">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        <span>Cotizador</span>
+      </button>
+      <button onclick="switchTab('catalog')" id="nav-catalog" class="flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-medium text-xs">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        <span>Catálogo</span>
+      </button>
+      <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-medium text-xs">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>Ajustes DTF</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. BASE DE DATOS OFICIAL ACTIWEAR / GILDAN ENERO 2026 (PRECIOS NETOS)
+    // =========================================================================
+    const DEFAULT_GARMENTS = [
+      // Playeras Caballero / Dama Manga Corta (Adulto)
+      { id: '5000', code: '5000', name: 'Playera Caballero Heavy Cotton (180g)', category: 'PLAYERA', subType: 'SHORT_TEE', hasXXL: true, whiteMen: 50.57, whiteMay: 39.94, colorMen: 50.57, colorMay: 45.34, whiteXXLMen: 56.93, whiteXXLMay: 48.48, colorXXLMen: 65.05, colorXXLMay: 55.83 },
+      { id: '64000', code: '64000', name: 'Playera Caballero Soft Style (153g)', category: 'PLAYERA', subType: 'SHORT_TEE', hasXXL: true, whiteMen: 61.39, whiteMay: 50.05, colorMen: 67.64, colorMay: 58.74, whiteXXLMen: 73.24, whiteXXLMay: 62.11, colorXXLMen: 82.44, colorXXLMay: 71.06 },
+      { id: '64000L', code: '64000L', name: 'Playera Dama Soft Style (153g)', category: 'PLAYERA', subType: 'SHORT_TEE', hasXXL: false, whiteMen: 61.02, whiteMay: 50.65, colorMen: 66.08, colorMay: 56.34 },
+      { id: '2000FL', code: '2000FL', name: 'Playera Dama Ultra Cotton (205g)', category: 'PLAYERA', subType: 'SHORT_TEE', hasXXL: false, whiteMen: 58.12, whiteMay: 49.81, colorMen: 65.65, colorMay: 56.86 },
+      { id: '6400V', code: '6400V', name: 'Playera Caballero Cuello V Soft Style', category: 'PLAYERA', subType: 'SHORT_TEE', hasXXL: false, whiteMen: 62.22, whiteMay: 53.60, colorMen: 69.07, colorMay: 59.14 },
+      { id: '6400VL', code: '6400VL', name: 'Playera Dama Cuello V Soft Style', category: 'PLAYERA', subType: 'SHORT_TEE', hasXXL: false, whiteMen: 62.22, whiteMay: 53.60, colorMen: 69.07, colorMay: 59.14 },
+
+      // Especiales: Manga Larga, Tank Top, Raglán, Polo
+      { id: '5400', code: '5400', name: 'Playera Caballero Manga Larga Heavy', category: 'ESPECIAL', subType: 'LONG_SLEEVE', hasXXL: true, whiteMen: 69.13, whiteMay: 58.78, colorMen: 86.52, colorMay: 77.13, whiteXXLMen: 87.11, whiteXXLMay: 76.82, colorXXLMen: 101.16, colorXXLMay: 92.57 },
+      { id: '64400', code: '64400', name: 'Playera Caballero Manga Larga Soft Style', category: 'ESPECIAL', subType: 'LONG_SLEEVE', hasXXL: true, whiteMen: 75.13, whiteMay: 66.69, colorMen: 85.02, colorMay: 75.03, whiteXXLMen: 90.40, whiteXXLMay: 81.94, colorXXLMen: 100.76, colorXXLMay: 91.66 },
+      { id: '5200', code: '5200', name: 'Playera Caballero Tank Top (Sin Mangas)', category: 'ESPECIAL', subType: 'OTHER', hasXXL: true, whiteMen: 54.55, whiteMay: 44.59, colorMen: 60.68, colorMay: 50.29, whiteXXLMen: 66.12, whiteXXLMay: 57.29, colorXXLMen: 74.85, colorXXLMay: 65.50 },
+      { id: '64200L', code: '64200L', name: 'Playera Dama Tank Top Soft Style', category: 'ESPECIAL', subType: 'OTHER', hasXXL: false, whiteMen: 59.30, whiteMay: 49.35, colorMen: 61.92, colorMay: 52.79 },
+      { id: '5700', code: '5700', name: 'Playera Caballero Raglán 3/4', category: 'ESPECIAL', subType: 'OTHER', hasXXL: true, whiteMen: 80.52, whiteMay: 71.40, colorMen: 87.04, colorMay: 77.19, whiteXXLMen: 97.75, whiteXXLMay: 88.73, colorXXLMen: 109.69, colorXXLMay: 99.22 },
+      { id: '64800', code: '64800', name: 'Playera Caballero Tipo Polo Piqué', category: 'ESPECIAL', subType: 'OTHER', hasXXL: true, whiteMen: 110.66, whiteMay: 95.00, colorMen: 135.00, colorMay: 105.00, whiteXXLMen: 131.15, whiteXXLMay: 114.00, colorXXLMen: 145.00, colorXXLMay: 121.00 },
+      { id: '64800L', code: '64800L', name: 'Playera Dama Tipo Polo Piqué', category: 'ESPECIAL', subType: 'OTHER', hasXXL: false, whiteMen: 102.00, whiteMay: 87.50, colorMen: 115.00, colorMay: 97.50 },
+
+      // Sudaderas Adulto Heavy Blend (271g)
+      { id: '18000', code: '18000', name: 'Sudadera Básica Cuello Redondo Adulto', category: 'SUDADERA', subType: 'SWEATSHIRT', hasXXL: false, whiteMen: 154.78, whiteMay: 117.00, colorMen: 172.56, colorMay: 136.00 },
+      { id: '18500', code: '18500', name: 'Sudadera con Capucha y Cangurera Adulto', category: 'SUDADERA', subType: 'SWEATSHIRT', hasXXL: true, whiteMen: 204.62, whiteMay: 163.00, colorMen: 228.86, colorMay: 188.00, whiteXXLMen: 238.54, whiteXXLMay: 196.00, colorXXLMen: 278.08, colorXXLMay: 230.00 },
+      { id: '18600', code: '18600', name: 'Sudadera con Capucha y Cierre Adulto', category: 'SUDADERA', subType: 'SWEATSHIRT', hasXXL: false, whiteMen: 241.64, whiteMay: 188.00, colorMen: 269.18, colorMay: 216.00 },
+
+      // Línea Infantil (Margen inicial 100%, sin piso mínimo)
+      { id: '5000B', code: '5000B', name: 'Playera Niño Manga Corta Heavy Cotton', category: 'NINO', subType: 'KIDS', hasXXL: false, whiteMen: 42.95, whiteMay: 33.71, colorMen: 48.74, colorMay: 38.20 },
+      { id: '5100P', code: '5100P', name: 'Playera Niño T2-T6 Manga Corta', category: 'NINO', subType: 'KIDS', hasXXL: false, whiteMen: 40.18, whiteMay: 30.16, colorMen: 42.57, colorMay: 33.35 },
+      { id: '18000B', code: '18000B', name: 'Sudadera Básica Niño Heavy Blend', category: 'NINO', subType: 'KIDS', hasXXL: false, whiteMen: 120.48, whiteMay: 92.00, colorMen: 135.84, colorMay: 108.00 },
+      { id: '18500B', code: '18500B', name: 'Sudadera con Capucha Niño Heavy Blend', category: 'NINO', subType: 'KIDS', hasXXL: false, whiteMen: 162.82, whiteMay: 126.00, colorMen: 182.55, colorMay: 145.00 }
+    ];
+
+    // Paleta de 11 Colores Básicos
+    const BASIC_COLORS = [
+      { id: 'negro', name: 'Negro', hex: '#111827', isWhite: false, border: '#374151' },
+      { id: 'blanco', name: 'Blanco', hex: '#FFFFFF', isWhite: true, border: '#CBD5E1' },
+      { id: 'azul_claro', name: 'Azul Claro', hex: '#7DD3FC', isWhite: false, border: '#38BDF8' },
+      { id: 'azul_marino', name: 'Azul Marino', hex: '#1E3A8A', isWhite: false, border: '#172554' },
+      { id: 'verde', name: 'Verde', hex: '#16A34A', isWhite: false, border: '#15803D' },
+      { id: 'rojo', name: 'Rojo', hex: '#DC2626', isWhite: false, border: '#B91C1C' },
+      { id: 'amarillo', name: 'Amarillo', hex: '#FACC15', isWhite: false, border: '#EAB308' },
+      { id: 'gris', name: 'Gris', hex: '#9CA3AF', isWhite: false, border: '#6B7280' },
+      { id: 'rosa', name: 'Rosa', hex: '#F472B6', isWhite: false, border: '#EC4899' },
+      { id: 'chocolate', name: 'Chocolate', hex: '#5C3A21', isWhite: false, border: '#422006' },
+      { id: 'naranja', name: 'Naranja', hex: '#F97316', isWhite: false, border: '#EA580C' }
+    ];
+
+    // Configuración calibrada PIXSTEEL:
+    // - Playeras Adulto Manga Corta: margen 165%, piso mínimo $180 por 1 pieza
+    // - Playeras Manga Larga: margen 115%, piso mínimo $220 por 1 pieza (editable)
+    // - Sudaderas/Polo/Especiales: margen 78% (~$450 sudadera + tabloide, +$30 escudo frente)
+    // - Línea Infantil (Niño): margen inicial 100%, sin piso mínimo
+    const DEFAULT_SETTINGS = {
+      meterCost: 25.00,              // $13.90 film + $5.06 tinta + $3.35 polvo + $2.69 luz/depreciación
+      rollWidth: 28.5,               // cm efectivos de impresión en rollo de 33cm
+      wastePct: 12,                  // 12% merma por acomodo en película
+      pressCost: 15.00,              // $15.00 MXN por bajada de plancha
+      marginPct: 165,                // 165% ganancia para playeras adulto manga corta
+      heavyMarginPct: 78,            // 78% ganancia para sudaderas, polos y especiales
+      kidsMarginPct: 100,            // 100% ganancia inicial para línea infantil (niño)
+      disc6: 5,                      // 5% descuento en 6 a 11 piezas
+      disc12: 10,                    // 10% descuento en 12 a 23 piezas
+      disc24: 15,                    // 15% descuento en 24+ piezas
+      minSingleTeePrice: 180,        // Mínimo garantizado por 1 playera adulto manga corta
+      minSingleLongSleevePrice: 220, // Mínimo garantizado por 1 playera manga larga
+      costMode: 'AUTO'               // 'AUTO' | 'MENUDEO' | 'MAYOREO'
+    };
+
+    // Estado Global
+    let state = {
+      garments: [],
+      settings: { ...DEFAULT_SETTINGS },
+      categoryFilter: 'ALL',
+      selectedGarmentId: '5000',
+      selectedColorId: 'negro',
+      selectedSize: 'M',
+      qty: 1,
+      prints: [
+        { id: 1, location: 'Frente', width: 21, height: 28 }
+      ],
+      cart: [],
+      breakdownOpen: false
+    };
+
+    // =========================================================================
+    // 2. PERSISTENCIA Y UTILIDADES
+    // =========================================================================
+    function loadStorage() {
+      try {
+        const savedGarments = localStorage.getItem('pixsteel_garments_v2');
+        const savedSettings = localStorage.getItem('pixsteel_settings_v5');
+        state.garments = savedGarments ? JSON.parse(savedGarments) : JSON.parse(JSON.stringify(DEFAULT_GARMENTS));
+        state.settings = savedSettings ? { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) } : { ...DEFAULT_SETTINGS };
+      } catch (e) {
+        state.garments = JSON.parse(JSON.stringify(DEFAULT_GARMENTS));
+        state.settings = { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem('pixsteel_garments_v2', JSON.stringify(state.garments));
+        localStorage.setItem('pixsteel_settings_v5', JSON.stringify(state.settings));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage', e);
+      }
+    }
+
+    function formatMXN(val) {
+      return '$' + Number(val).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    function getGarmentById(id) {
+      return state.garments.find(g => g.id === id) || state.garments[0];
+    }
+
+    function getColorById(id) {
+      return BASIC_COLORS.find(c => c.id === id) || BASIC_COLORS[0];
+    }
+
+    function getCostPerCm2() {
+      const areaPerMeter = state.settings.rollWidth * 100;
+      const basePerCm2 = state.settings.meterCost / areaPerMeter;
+      return basePerCm2 * (1 + state.settings.wastePct / 100);
+    }
+
+    // =========================================================================
+    // 3. MOTOR DE CÁLCULO (POR CATEGORÍA, MÁRGENES Y PISOS ESPECÍFICOS)
+    // =========================================================================
+    function resolveGarmentCost(garment, isWhite, size, categoryTotalQty) {
+      const useWholesale =
+        state.settings.costMode === 'MAYOREO' ||
+        (state.settings.costMode === 'AUTO' && categoryTotalQty >= 12);
+
+      const isXXL = size === 'XXL' && garment.hasXXL;
+
+      if (isWhite) {
+        if (isXXL) return useWholesale ? garment.whiteXXLMay : garment.whiteXXLMen;
+        return useWholesale ? garment.whiteMay : garment.whiteMen;
+      } else {
+        if (isXXL) return useWholesale ? garment.colorXXLMay : garment.colorXXLMen;
+        return useWholesale ? garment.colorMay : garment.colorMen;
+      }
+    }
+
+    function getVolumeDiscountPct(categoryTotalQty) {
+      if (categoryTotalQty >= 24) return state.settings.disc24;
+      if (categoryTotalQty >= 12) return state.settings.disc12;
+      if (categoryTotalQty >= 6) return state.settings.disc6;
+      return 0;
+    }
+
+    function getApplicableMarginPct(garment) {
+      if (garment.category === 'NINO') {
+        return state.settings.kidsMarginPct;
+      }
+      if (garment.category === 'SUDADERA' || garment.category === 'ESPECIAL') {
+        return state.settings.heavyMarginPct;
+      }
+      return state.settings.marginPct;
+    }
+
+    function calculateLineItem(item, categoryTotalQty, isSingleOrderItem) {
+      const garment = getGarmentById(item.garmentId);
+      const color = getColorById(item.colorId);
+      const costPerCm2 = getCostPerCm2();
+
+      const unitGarmentCost = resolveGarmentCost(garment, color.isWhite, item.size, categoryTotalQty);
+
+      let unitAreaCm2 = 0;
+      let unitDtfCost = 0;
+      item.prints.forEach(p => {
+        const area = (Number(p.width) || 0) * (Number(p.height) || 0);
+        unitAreaCm2 += area;
+        unitDtfCost += area * costPerCm2;
+      });
+
+      const pressCount = item.prints.length;
+      const unitPressCost = pressCount * state.settings.pressCost;
+      const unitNetCost = unitGarmentCost + unitDtfCost + unitPressCost;
+
+      const appliedMargin = getApplicableMarginPct(garment);
+      const marginMultiplier = 1 + (appliedMargin / 100);
+      const baseSellPrice = unitNetCost * marginMultiplier;
+
+      const discPct = getVolumeDiscountPct(categoryTotalQty);
+      let unitSellPrice = baseSellPrice * (1 - discPct / 100);
+
+      // Piso mínimo exclusivo para 1 sola pieza según tipo de playera adulto:
+      // - Playera adulto manga corta (SHORT_TEE): minSingleTeePrice ($180)
+      // - Playera adulto manga larga (LONG_SLEEVE): minSingleLongSleevePrice ($220)
+      // - Línea infantil (NINO): sin piso mínimo, opera directo con su margen inicial
+      let minAppliedLabel = '';
+      if (isSingleOrderItem && item.qty === 1) {
+        if (garment.subType === 'SHORT_TEE' && unitSellPrice < state.settings.minSingleTeePrice) {
+          unitSellPrice = state.settings.minSingleTeePrice;
+          minAppliedLabel = ` [Piso mín. $${state.settings.minSingleTeePrice}]`;
+        } else if (garment.subType === 'LONG_SLEEVE' && unitSellPrice < state.settings.minSingleLongSleevePrice) {
+          unitSellPrice = state.settings.minSingleLongSleevePrice;
+          minAppliedLabel = ` [Piso mín. ML $${state.settings.minSingleLongSleevePrice}]`;
+        }
+      }
+
+      unitSellPrice = Math.round(unitSellPrice);
+
+      return {
+        garment,
+        color,
+        qty: item.qty,
+        size: item.size,
+        prints: item.prints,
+        appliedMargin,
+        unitGarmentCost,
+        unitDtfCost,
+        unitPressCost,
+        unitNetCost,
+        unitSellPrice,
+        totalGarmentCost: unitGarmentCost * item.qty,
+        totalDtfCost: unitDtfCost * item.qty,
+        totalPressCost: unitPressCost * item.qty,
+        totalNetCost: unitNetCost * item.qty,
+        totalSellPrice: unitSellPrice * item.qty,
+        totalAreaCm2: unitAreaCm2 * item.qty,
+        totalPresses: pressCount * item.qty,
+        discPct,
+        minAppliedLabel
+      };
+    }
+
+    // =========================================================================
+    // 4. ACTUALIZACIÓN DE INTERFAZ Y CÁLCULO EN VIVO
+    // =========================================================================
+    function updateLiveCalculation() {
+      const qtyInput = document.getElementById('item-qty');
+      state.qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+
+      const currentDraftItem = {
+        garmentId: state.selectedGarmentId,
+        colorId: state.selectedColorId,
+        size: state.selectedSize,
+        qty: state.qty,
+        prints: state.prints
+      };
+
+      const hasCart = state.cart.length > 0;
+      const itemsToQuote = hasCart ? state.cart : [currentDraftItem];
+
+      const categoryTotals = {};
+      itemsToQuote.forEach(it => {
+        const g = getGarmentById(it.garmentId);
+        categoryTotals[g.category] = (categoryTotals[g.category] || 0) + it.qty;
+      });
+
+      const draftGarment = getGarmentById(state.selectedGarmentId);
+      const draftCatQty = hasCart
+        ? (categoryTotals[draftGarment.category] || 0) + state.qty
+        : state.qty;
+      const draftCalc = calculateLineItem(currentDraftItem, draftCatQty, !hasCart && state.qty === 1);
+
+      document.getElementById('current-item-preview').textContent = formatMXN(draftCalc.totalSellPrice);
+      document.getElementById('current-item-unit-preview').textContent = `(${formatMXN(draftCalc.unitSellPrice)} c/u)`;
+
+      const isSingleOrderItem = itemsToQuote.length === 1 && itemsToQuote[0].qty === 1;
+      const calculatedLines = itemsToQuote.map(it => {
+        const g = getGarmentById(it.garmentId);
+        return calculateLineItem(it, categoryTotals[g.category], isSingleOrderItem);
+      });
+
+      let grandSell = 0;
+      let grandPieces = 0;
+      let grandGarmentCost = 0;
+      let grandDtfCost = 0;
+      let grandPressCost = 0;
+      let grandNetCost = 0;
+      let grandAreaCm2 = 0;
+      let grandPresses = 0;
+
+      calculatedLines.forEach(line => {
+        grandSell += line.totalSellPrice;
+        grandPieces += line.qty;
+        grandGarmentCost += line.totalGarmentCost;
+        grandDtfCost += line.totalDtfCost;
+        grandPressCost += line.totalPressCost;
+        grandNetCost += line.totalNetCost;
+        grandAreaCm2 += line.totalAreaCm2;
+        grandPresses += line.totalPresses;
+      });
+
+      const avgUnit = grandPieces > 0 ? grandSell / grandPieces : 0;
+      const netProfit = grandSell - grandNetCost;
+
+      document.getElementById('final-total-price').textContent = formatMXN(grandSell);
+      document.getElementById('final-unit-price').textContent = formatMXN(avgUnit);
+      document.getElementById('final-pieces-label').textContent = `${grandPieces} ${grandPieces === 1 ? 'pieza' : 'piezas'}`;
+      document.getElementById('quote-mode-badge').textContent = hasCart
+        ? `Pedido Multi-Prenda (${state.cart.length} ${state.cart.length === 1 ? 'partida' : 'partidas'})`
+        : 'Cotización Directa';
+
+      const sim1 = calculateLineItem({ ...currentDraftItem, qty: 1 }, 1, true).unitSellPrice;
+      const sim6 = calculateLineItem({ ...currentDraftItem, qty: 6 }, 6, false).unitSellPrice;
+      const sim12 = calculateLineItem({ ...currentDraftItem, qty: 12 }, 12, false).unitSellPrice;
+      const sim24 = calculateLineItem({ ...currentDraftItem, qty: 24 }, 24, false).unitSellPrice;
+
+      document.getElementById('tier-1').textContent = `$${sim1}`;
+      document.getElementById('tier-6').textContent = `$${sim6}`;
+      document.getElementById('tier-12').textContent = `$${sim12}`;
+      document.getElementById('tier-24').textContent = `$${sim24}`;
+
+      document.getElementById('cost-garments-total').textContent = formatMXN(grandGarmentCost);
+      document.getElementById('cost-dtf-total').textContent = formatMXN(grandDtfCost);
+      document.getElementById('cost-press-total').textContent = formatMXN(grandPressCost);
+      document.getElementById('total-area-cm2').textContent = Math.round(grandAreaCm2);
+      document.getElementById('total-presses').textContent = grandPresses;
+      document.getElementById('cost-net-total').textContent = formatMXN(grandNetCost);
+      document.getElementById('net-profit-total').textContent = `${formatMXN(netProfit)} (${grandNetCost > 0 ? Math.round((netProfit / grandNetCost) * 100) : 0}%)`;
+
+      const notes = calculatedLines.map(l => {
+        const modeTxt = (state.settings.costMode === 'MAYOREO' || (state.settings.costMode === 'AUTO' && categoryTotals[l.garment.category] >= 12)) ? 'Mayoreo' : 'Menudeo';
+        return `${l.qty}x ${l.garment.code}: tarifa ${modeTxt} (margen ${l.appliedMargin}%)${l.discPct > 0 ? ` (-${l.discPct}%)` : ''}${l.minAppliedLabel}`;
+      });
+      document.getElementById('pricing-rule-note').textContent = notes.join(' • ');
+    }
+
+    // =========================================================================
+    // 5. RENDERIZADO DE CONTROLES INTERACTIVOS
+    // =========================================================================
+    function renderGarmentSelect() {
+      const select = document.getElementById('garment-select');
+      const filtered = state.categoryFilter === 'ALL'
+        ? state.garments
+        : state.garments.filter(g => g.category === state.categoryFilter);
+
+      if (!filtered.some(g => g.id === state.selectedGarmentId) && filtered.length > 0) {
+        state.selectedGarmentId = filtered[0].id;
+      }
+
+      select.innerHTML = filtered.map(g =>
+        `<option value="${g.id}" ${g.id === state.selectedGarmentId ? 'selected' : ''}>${g.code} — ${g.name}</option>`
+      ).join('');
+
+      const activeG = getGarmentById(state.selectedGarmentId);
+      const catNames = { PLAYERA: 'Playeras', SUDADERA: 'Sudaderas', ESPECIAL: 'Polo / Tank / ML', NINO: 'Infantil' };
+      document.getElementById('active-category-badge').textContent = catNames[activeG.category] || 'Catálogo';
+
+      renderSizeButtons();
+    }
+
+    function renderColorSwatches() {
+      const container = document.getElementById('color-swatches');
+      container.innerHTML = BASIC_COLORS.map(c => {
+        const active = c.id === state.selectedColorId;
+        return `
+          <button type="button" onclick="selectColor('${c.id}')" title="${c.name}"
+            class="w-8 h-8 rounded-full mx-auto flex items-center justify-center transition-transform ${active ? 'scale-110 ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-slate-900' : 'opacity-90 hover:opacity-100'}"
+            style="background-color: ${c.hex}; border: 1.5px solid ${c.border};">
+            ${active ? `<span class="w-2.5 h-2.5 rounded-full ${c.isWhite || c.id === 'amarillo' || c.id === 'azul_claro' ? 'bg-slate-900' : 'bg-white'}"></span>` : ''}
+          </button>
+        `;
+      }).join('');
+      document.getElementById('selected-color-name').textContent = getColorById(state.selectedColorId).name;
+    }
+
+    function renderSizeButtons() {
+      const garment = getGarmentById(state.selectedGarmentId);
+      const sizes = garment.hasXXL ? ['S', 'M', 'L', 'XL', 'XXL'] : ['S', 'M', 'L', 'XL'];
+      if (!sizes.includes(state.selectedSize)) {
+        state.selectedSize = 'M';
+      }
+      const container = document.getElementById('size-buttons');
+      container.innerHTML = sizes.map(sz => {
+        const active = sz === state.selectedSize;
+        return `
+          <button type="button" onclick="selectSize('${sz}')"
+            class="h-[38px] rounded-xl text-xs font-bold border transition-all ${active
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+              : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'}">
+            ${sz}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderPrints() {
+      const container = document.getElementById('prints-container');
+      container.innerHTML = state.prints.map(p => `
+        <div class="bg-slate-50 dark:bg-slate-800/80 rounded-xl p-3 border border-slate-200 dark:border-slate-700/80 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <select onchange="updatePrintField(${p.id}, 'location', this.value)" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              ${['Frente', 'Reverso', 'Pecho / Escudo', 'Manga Izq.', 'Manga Der.', 'Cuello / Nuca'].map(loc =>
+                `<option value="${loc}" ${p.location === loc ? 'selected' : ''}>${loc}</option>`
+              ).join('')}
+            </select>
+
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="applyPrintPreset(${p.id}, 9, 9)" class="px-2 py-1 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold hover:border-indigo-500">9×9</button>
+              <button type="button" onclick="applyPrintPreset(${p.id}, 21, 28)" class="px-2 py-1 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold hover:border-indigo-500">Carta</button>
+              <button type="button" onclick="applyPrintPreset(${p.id}, 28, 40)" class="px-2 py-1 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold hover:border-indigo-500">Tabloide</button>
+              ${state.prints.length > 1 ? `
+                <button type="button" onclick="removePrintArea(${p.id})" class="ml-1 w-6 h-6 rounded-md bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 font-bold text-xs flex items-center justify-center">✕</button>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5">
+              <span class="text-[11px] text-slate-400 mr-2">Ancho</span>
+              <input type="number" min="1" max="58" step="0.5" value="${p.width}" oninput="updatePrintField(${p.id}, 'width', this.value)" class="w-full text-right text-xs font-bold bg-transparent focus:outline-none" />
+              <span class="text-[11px] text-slate-400 ml-1">cm</span>
+            </div>
+            <div class="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5">
+              <span class="text-[11px] text-slate-400 mr-2">Alto</span>
+              <input type="number" min="1" max="100" step="0.5" value="${p.height}" oninput="updatePrintField(${p.id}, 'height', this.value)" class="w-full text-right text-xs font-bold bg-transparent focus:outline-none" />
+              <span class="text-[11px] text-slate-400 ml-1">cm</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCart() {
+      const section = document.getElementById('cart-section');
+      const list = document.getElementById('cart-items-list');
+
+      if (state.cart.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      section.classList.remove('hidden');
+
+      const categoryTotals = {};
+      let totalPzs = 0;
+      state.cart.forEach(it => {
+        const g = getGarmentById(it.garmentId);
+        categoryTotals[g.category] = (categoryTotals[g.category] || 0) + it.qty;
+        totalPzs += it.qty;
+      });
+      document.getElementById('cart-total-pieces').textContent = totalPzs;
+
+      const isSingle = state.cart.length === 1 && state.cart[0].qty === 1;
+
+      list.innerHTML = state.cart.map((item, index) => {
+        const calc = calculateLineItem(item, categoryTotals[getGarmentById(item.garmentId).category], isSingle);
+        const printsSummary = item.prints.map(p => `${p.location} (${p.width}×${p.height}cm)`).join(', ');
+        return `
+          <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl border border-slate-200 dark:border-slate-700/70">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full shrink-0 border" style="background-color:${calc.color.hex}; border-color:${calc.color.border}"></span>
+                <p class="text-xs font-bold truncate">${item.qty}× ${calc.garment.name}</p>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Color: ${calc.color.name} • Talla: ${item.size}</p>
+              <p class="text-[11px] text-indigo-600 dark:text-indigo-400 truncate mt-0.5">${printsSummary}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="block text-xs font-extrabold">${formatMXN(calc.totalSellPrice)}</span>
+              <span class="block text-[10px] text-slate-400">${formatMXN(calc.unitSellPrice)} c/u</span>
+              <button type="button" onclick="removeCartItem(${index})" class="text-[11px] text-rose-500 font-semibold mt-0.5">Quitar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. ACCIONES DE USUARIO
+    // =========================================================================
+    function setCostMode(mode) {
+      state.settings.costMode = mode;
+      saveStorage();
+      ['AUTO', 'MENUDEO', 'MAYOREO'].forEach(m => {
+        const btn = document.getElementById(`mode-${m}`);
+        if (m === mode) {
+          btn.className = 'px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white shadow-sm transition-all';
+        } else {
+          btn.className = 'px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all';
+        }
+      });
+      renderCart();
+      updateLiveCalculation();
+    }
+
+    function setCategoryFilter(cat) {
+      state.categoryFilter = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-pill px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm transition-all';
+        } else {
+          btn.className = 'cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all';
+        }
+      });
+      renderGarmentSelect();
+      updateLiveCalculation();
+    }
+
+    function onGarmentChange() {
+      state.selectedGarmentId = document.getElementById('garment-select').value;
+      const g = getGarmentById(state.selectedGarmentId);
+      const catNames = { PLAYERA: 'Playeras', SUDADERA: 'Sudaderas', ESPECIAL: 'Polo / Tank / ML', NINO: 'Infantil' };
+      document.getElementById('active-category-badge').textContent = catNames[g.category] || 'Catálogo';
+      renderSizeButtons();
+      updateLiveCalculation();
+    }
+
+    function selectColor(colorId) {
+      state.selectedColorId = colorId;
+      renderColorSwatches();
+      updateLiveCalculation();
+    }
+
+    function selectSize(sz) {
+      state.selectedSize = sz;
+      renderSizeButtons();
+      updateLiveCalculation();
+    }
+
+    function adjustQty(delta) {
+      const input = document.getElementById('item-qty');
+      const next = Math.max(1, (parseInt(input.value, 10) || 1) + delta);
+      input.value = next;
+      updateLiveCalculation();
+    }
+
+    function addPrintArea() {
+      const nextId = state.prints.length > 0 ? Math.max(...state.prints.map(p => p.id)) + 1 : 1;
+      const defaultLoc = state.prints.length === 1 ? 'Pecho / Escudo' : 'Reverso';
+      const defaultW = state.prints.length === 1 ? 9 : 28;
+      const defaultH = state.prints.length === 1 ? 9 : 40;
+      state.prints.push({ id: nextId, location: defaultLoc, width: defaultW, height: defaultH });
+      renderPrints();
+      updateLiveCalculation();
+    }
+
+    function removePrintArea(id) {
+      if (state.prints.length <= 1) return;
+      state.prints = state.prints.filter(p => p.id !== id);
+      renderPrints();
+      updateLiveCalculation();
+    }
+
+    function updatePrintField(id, field, val) {
+      const p = state.prints.find(item => item.id === id);
+      if (!p) return;
+      p[field] = field === 'location' ? val : (parseFloat(val) || 0);
+      updateLiveCalculation();
+    }
+
+    function applyPrintPreset(id, w, h) {
+      const p = state.prints.find(item => item.id === id);
+      if (!p) return;
+      p.width = w;
+      p.height = h;
+      renderPrints();
+      updateLiveCalculation();
+    }
+
+    function addCurrentItemToCart() {
+      state.cart.push({
+        garmentId: state.selectedGarmentId,
+        colorId: state.selectedColorId,
+        size: state.selectedSize,
+        qty: state.qty,
+        prints: JSON.parse(JSON.stringify(state.prints))
+      });
+      renderCart();
+      updateLiveCalculation();
+      showToast('Prenda agregada al pedido');
+    }
+
+    function removeCartItem(index) {
+      state.cart.splice(index, 1);
+      renderCart();
+      updateLiveCalculation();
+    }
+
+    function clearCart() {
+      state.cart = [];
+      renderCart();
+      updateLiveCalculation();
+      showToast('Pedido limpiado');
+    }
+
+    function toggleInternalBreakdown() {
+      state.breakdownOpen = !state.breakdownOpen;
+      const body = document.getElementById('internal-breakdown-body');
+      const chev = document.getElementById('breakdown-chevron');
+      if (state.breakdownOpen) {
+        body.classList.remove('hidden');
+        chev.textContent = 'Ocultar ▲';
+      } else {
+        body.classList.add('hidden');
+        chev.textContent = 'Mostrar ▼';
+      }
+    }
+
+    function copyWhatsAppQuote() {
+      const hasCart = state.cart.length > 0;
+      const itemsToQuote = hasCart ? state.cart : [{
+        garmentId: state.selectedGarmentId,
+        colorId: state.selectedColorId,
+        size: state.selectedSize,
+        qty: state.qty,
+        prints: state.prints
+      }];
+
+      const categoryTotals = {};
+      itemsToQuote.forEach(it => {
+        const g = getGarmentById(it.garmentId);
+        categoryTotals[g.category] = (categoryTotals[g.category] || 0) + it.qty;
+      });
+
+      const isSingle = itemsToQuote.length === 1 && itemsToQuote[0].qty === 1;
+      let total = 0;
+      let totalPzs = 0;
+
+      const linesText = itemsToQuote.map((it, idx) => {
+        const calc = calculateLineItem(it, categoryTotals[getGarmentById(it.garmentId).category], isSingle);
+        total += calc.totalSellPrice;
+        totalPzs += calc.qty;
+        const printsStr = it.prints.map(p => `   • ${p.location}: ${p.width}×${p.height} cm`).join('\n');
+        return `*${idx + 1}. ${calc.qty} pza${calc.qty > 1 ? 's' : ''} — ${calc.garment.name}*\n   Color: ${calc.color.name} | Talla: ${calc.size}\n${printsStr}\n   Precio unitario: ${formatMXN(calc.unitSellPrice)} | Subtotal: *${formatMXN(calc.totalSellPrice)}*`;
+      }).join('\n\n');
+
+      const msg = `✨ *COTIZACIÓN PIXSTEEL — IMPRESIÓN DTF* ✨\n\n${linesText}\n\n📦 *Total de piezas:* ${totalPzs}\n💰 *TOTAL ESTIMADO:* *${formatMXN(total)} MXN*\n\n_Precios sujetos a confirmación de diseño y disponibilidad de talla/color._`;
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = msg;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      showToast('Cotización copiada para WhatsApp');
+    }
+
+    // =========================================================================
+    // 7. VISTAS DE CATÁLOGO Y AJUSTES
+    // =========================================================================
+    function switchTab(tab) {
+      ['quoter', 'catalog', 'settings'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          navBtn.className = 'flex flex-col items-center py-1.5 rounded-xl text-indigo-600 dark:text-indigo-400 font-bold text-xs';
+        } else {
+          navBtn.className = 'flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-medium text-xs';
+        }
+      });
+
+      if (tab === 'catalog') renderCatalogEditor();
+      if (tab === 'settings') renderSettingsEditor();
+    }
+
+    function renderCatalogEditor() {
+      const container = document.getElementById('catalog-list');
+      container.innerHTML = state.garments.map((g, idx) => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold">${g.code} — ${g.name}</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+            <div>
+              <span class="text-slate-400 block">Blanco Men.</span>
+              <input type="number" step="0.01" value="${g.whiteMen}" onchange="updateGarmentPrice(${idx}, 'whiteMen', this.value)" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-bold" />
+            </div>
+            <div>
+              <span class="text-slate-400 block">Blanco May.</span>
+              <input type="number" step="0.01" value="${g.whiteMay}" onchange="updateGarmentPrice(${idx}, 'whiteMay', this.value)" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-bold" />
+            </div>
+            <div>
+              <span class="text-slate-400 block">Color Men.</span>
+              <input type="number" step="0.01" value="${g.colorMen}" onchange="updateGarmentPrice(${idx}, 'colorMen', this.value)" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-bold" />
+            </div>
+            <div>
+              <span class="text-slate-400 block">Color May.</span>
+              <input type="number" step="0.01" value="${g.colorMay}" onchange="updateGarmentPrice(${idx}, 'colorMay', this.value)" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-bold" />
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateGarmentPrice(idx, field, val) {
+      state.garments[idx][field] = parseFloat(val) || 0;
+      saveStorage();
+      updateLiveCalculation();
+      showToast('Precio actualizado');
+    }
+
+    function resetCatalogToDefault() {
+      state.garments = JSON.parse(JSON.stringify(DEFAULT_GARMENTS));
+      saveStorage();
+      renderCatalogEditor();
+      renderGarmentSelect();
+      updateLiveCalculation();
+      showToast('Catálogo restaurado');
+    }
+
+    function renderSettingsEditor() {
+      ['meterCost', 'rollWidth', 'wastePct', 'pressCost', 'marginPct', 'heavyMarginPct', 'kidsMarginPct', 'minSingleTeePrice', 'minSingleLongSleevePrice', 'disc6', 'disc12', 'disc24'].forEach(key => {
+        const el = document.getElementById(`set-${key}`);
+        if (el) el.value = state.settings[key];
+      });
+    }
+
+    function saveSettingsFromUI() {
+      ['meterCost', 'rollWidth', 'wastePct', 'pressCost', 'marginPct', 'heavyMarginPct', 'kidsMarginPct', 'minSingleTeePrice', 'minSingleLongSleevePrice', 'disc6', 'disc12', 'disc24'].forEach(key => {
+        const el = document.getElementById(`set-${key}`);
+        if (el) state.settings[key] = parseFloat(el.value) || 0;
+      });
+      saveStorage();
+      renderCart();
+      updateLiveCalculation();
+      showToast('Ajustes guardados');
+    }
+
+    function resetSettingsToDefault() {
+      const currentMode = state.settings.costMode;
+      state.settings = { ...DEFAULT_SETTINGS, costMode: currentMode };
+      saveStorage();
+      renderSettingsEditor();
+      renderCart();
+      updateLiveCalculation();
+      showToast('Ajustes restaurados');
+    }
+
+    // =========================================================================
+    // 8. INICIALIZACIÓN
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      setCostMode(state.settings.costMode || 'AUTO');
+      setCategoryFilter('ALL');
+      renderColorSwatches();
+      renderPrints();
+      renderCart();
+      updateLiveCalculation();
+    });
+  </script>
+</body>
+</html>
+```
